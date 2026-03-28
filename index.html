@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة المحطة البخارية | العرض التقديمي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --bg-deep: #050b14;
+            --accent-steam: #ff4d00;
+            --accent-elec: #00e5ff;
+            --accent-control: #00ff88;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .cyber-grid {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: 
+                linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px; z-index: -2; animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove { 0% { transform: translateY(0); } 100% { transform: translateY(40px); } }
+
+        #progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-steam), var(--accent-elec), var(--accent-control));
+            width: 0%; z-index: 2000; box-shadow: 0 0 10px var(--accent-elec);
+        }
+
+        nav {
+            position: fixed; top: 20px; right: 20px; z-index: 1500;
+            display: flex; gap: 10px; font-family: 'Share Tech Mono', monospace; flex-wrap: wrap;
+        }
+        nav a {
+            padding: 8px 15px; font-size: 0.9rem; text-decoration: none; color: var(--text-secondary);
+            background: rgba(10, 17, 40, 0.8); border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 6px; transition: 0.3s;
+        }
+        nav a:hover, nav a.active {
+            color: #fff; border-color: var(--accent-elec); background: rgba(0, 229, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+
+        section {
+            min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; padding: 100px 5%; opacity: 0; transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        section.visible { opacity: 1; transform: translateY(0); }
+        #hero { opacity: 1; transform: translateY(0); }
+
+        .section-title {
+            font-size: 3.5rem; font-weight: 900; margin-bottom: 10px; text-align: center;
+            background: linear-gradient(135deg, #fff, var(--text-secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .tagline {
+            font-size: 1.2rem; color: var(--accent-elec); margin-bottom: 40px;
+            font-family: 'Share Tech Mono', monospace; text-align: center;
+        }
+
+        #hero h1 { font-size: 4rem; text-align: center; margin-bottom: 20px; }
+        .glitch-text { color: var(--accent-steam); }
+
+        .team-grid { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; perspective: 1000px; width: 100%; max-width: 1000px;}
+        .team-card {
+            width: 280px; padding: 30px; background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 15px;
+            text-align: center; transition: transform 0.1s; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .team-icon { font-size: 3.5rem; margin-bottom: 15px; }
+        .team-name { font-size: 1.4rem; color: #fff; margin-bottom: 10px; font-weight: bold; }
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; width: 100%; max-width: 1100px; }
+        .info-card {
+            background: rgba(0, 229, 255, 0.02); border-right: 4px solid var(--accent-elec);
+            padding: 25px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .info-card h3 { color: var(--accent-elec); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .info-card p { line-height: 1.8; font-size: 1.05rem; color: #ccc; }
+        .info-card.steam-card { border-color: var(--accent-steam); background: rgba(255, 77, 0, 0.02); }
+        .info-card.steam-card h3 { color: var(--accent-steam); }
+        .info-card.control-card { border-color: var(--accent-control); background: rgba(0, 255, 136, 0.02); }
+        .info-card.control-card h3 { color: var(--accent-control); }
+        
+        .blocks-container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 900px; direction: ltr; }
+        .block-tag { background: #111; color: #888; padding: 8px 15px; border-radius: 5px; border: 1px solid #333; font-family: monospace; }
+        
+        .equation { background: #000; padding: 10px; border-radius: 5px; font-family: monospace; color: var(--accent-control); text-align: center; margin: 10px 0; font-size: 1.2rem; direction: ltr; border: 1px solid #333; }
+
+        .btn {
+            background: transparent; border: 2px solid var(--accent-steam); color: var(--accent-steam);
+            padding: 12px 35px; font-size: 1.2rem; font-weight: bold; border-radius: 30px;
+            cursor: pointer; transition: 0.3s; margin-top: 30px;
+        }
+        .btn:hover { background: var(--accent-steam); color: #fff; box-shadow: 0 0 20px var(--accent-steam); }
+    </style>
+</head>
+<body>
+
+    <div class="cyber-grid"></div>
+    <div id="progress-bar"></div>
+
+    <nav>
+        <a href="#hero">البداية</a>
+        <a href="#team">إحنا مين</a>
+        <a href="#overview">المشروع</a>
+        <a href="#architecture">المخطط</a>
+        <a href="#details">التفاصيل</a>
+        <a href="#conclusion">النهاية</a>
+    </nav>
+
+    <section id="hero" class="visible">
+        <h1>محاكاة محطة <span class="glitch-text">قوى بخارية</span></h1>
+        <p class="tagline">Thermal + Mechanical + Electrical + Control</p>
+        <button class="btn" onclick="document.getElementById('team').scrollIntoView();">ابدأ العرض</button>
+    </section>
+
+    <section id="team">
+        <h2 class="section-title">إحنا مين؟</h2>
+        <p class="tagline">// THE ENGINEERING SQUAD</p>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-icon">👨‍🔧</div>
+                <div class="team-name">الاسم الأول</div>
+                <p style="color: var(--text-secondary);">Thermal & Mechanical Systems</p>
+            </div>
+            <div class="team-card">
+                <div class="team-icon">👨‍💻</div>
+                <div class="team-name">الاسم الثاني</div>
+                <p style="color: var(--text-secondary);">Electrical Generator & Grid</p>
+            </div>
+            <div class="team-card">
+                <div class="team-icon">👨‍🔬</div>
+                <div class="team-name">الاسم الثالث</div>
+                <p style="color: var(--text-secondary);">AVR & Governor Control</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="overview">
+        <h2 class="section-title">فكرة المشروع والهدف</h2>
+        <p class="tagline">لماذا هذا المشروع بالتحديد؟</p>
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>❓ المشروع بيعمل إيه؟</h3>
+                <p>بيحاكي محطة توليد كهرباء باستخدام دورة رانكين، وبيحوّل الطاقة الحرارية لطاقة كهربائية مع وجود نظام تحكم للحفاظ على ثبات التردد والجهد عند تغير الأحمال.</p>
+            </div>
+            <div class="info-card">
+                <h3>❓ ليه اخترنا المشروع ده؟</h3>
+                <p>لأنه يجمع بين أكتر من مجال (حراري، ميكانيكي، كهربي، تحكم)، وبيمثل نظام ديناميكي حقيقي موجود في محطات الكهرباء الفعلية.</p>
+            </div>
+            <div class="info-card control-card">
+                <h3>🎯 الهدف الأساسي</h3>
+                <p>تصميم نظام تحكم قادر على الحفاظ على:<br>
+                <strong style="color: #fff;">1. Frequency ثابت (50Hz)</strong><br>
+                <strong style="color: #fff;">2. Voltage ثابت (1 p.u)</strong><br>
+                رغم التغير المفاجئ في الحمل على الشبكة.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture">
+        <h2 class="section-title">المخطط الهندسي (Simulink)</h2>
+        <p class="tagline">SIMSCAPE ARCHITECTURE</p>
+        
+        <div style="width: 100%; max-width: 1000px; border: 2px solid var(--accent-elec); border-radius: 10px; padding: 10px; background: rgba(0, 229, 255, 0.05); box-shadow: 0 0 30px rgba(0, 229, 255, 0.1); position: relative;">
+            <div style="position: absolute; top: -15px; right: 20px; background: var(--bg-deep); color: var(--accent-control); border: 1px solid var(--accent-control); padding: 5px 15px; border-radius: 20px; font-family: 'Share Tech Mono', monospace; font-size: 0.9rem; font-weight: bold; box-shadow: 0 0 10px var(--accent-control);">● SYSTEM ACTIVE</div>
+            
+            <img src="image_0.png" alt="Simulink Model" style="width: 100%; border-radius: 5px; display: block;">
+        </div>
+    </section>
+
+    <section id="details">
+        <h2 class="section-title">التفاصيل التقنية</h2>
+        <p class="tagline">الدورة الحرارية، التوليد، ونظام التحكم</p>
+        
+        <div class="info-grid">
+            <div class="info-card steam-card">
+                <h3>🔥 دورة Rankine و Condenser</h3>
+                <p>الماء بيتسخن في <b>الغلاية</b> ← بخار ← يدخل <b>التوربين</b> ← حركة ← يتكثف في <b>المكثف (Condenser)</b> لتقليل الفقد وزيادة الكفاءة ← يُضخ للغلاية.<br><br>
+                <b>قدرة التوربين تتأثر بـ:</b> ضغط البخار، الحرارة، ومعدل التدفق.</p>
+            </div>
+            
+            <div class="info-card">
+                <h3>⚡ التوليد الكهربائي</h3>
+                <p>التوربين يحول الطاقة الحرارية لعزم ميكانيكي، والمولد يحولها لطاقة كهربائية. التردد يتأثر فوراً بسرعة التوربين حسب العلاقة:</p>
+                <div class="equation">f = (P × N) / 120</div>
+                <p>لذلك أي نقص في السرعة (بسبب زيادة الحمل) يؤثر على التردد.</p>
+            </div>
+
+            <div class="info-card control-card" style="grid-column: 1 / -1;">
+                <h3>⚙️ البلوكات المستخدمة (Simscape / Simulink)</h3>
+                <div class="blocks-container" style="margin-top: 15px;">
+                    <span class="block-tag">Heat Flow Rate Source</span>
+                    <span class="block-tag">Pipe (TL)</span>
+                    <span class="block-tag">Reservoir (TL)</span>
+                    <span class="block-tag">Synchronous Machine</span>
+                    <span class="block-tag">PID Controller</span>
+                    <span class="block-tag">Three-Phase V-I Measurement</span>
+                    <span class="block-tag">Rotational Mechanical Converter</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="conclusion">
+        <h2 class="section-title">خاتمة المشروع</h2>
+        <p class="tagline">تمت محاكاة استقرار الشبكة بنجاح تام</p>
+        <p style="color: #ccc; font-size: 1.2rem; text-align: center;">شكراً لاستماعكم. هل لديكم أي استفسارات؟</p>
+        <button class="btn" onclick="window.scrollTo(0,0);">العودة للبداية</button>
+    </section>
+
+    <script>
+        window.addEventListener('scroll', () => {
+            let scrollTop = window.scrollY;
+            let docHeight = document.body.scrollHeight - window.innerHeight;
+            let scrollPercent = (scrollTop / docHeight) * 100;
+            document.getElementById('progress-bar').style.width = scrollPercent + '%';
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    const id = entry.target.getAttribute('id');
+                    document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                    const activeA = document.querySelector(`nav a[href="#${id}"]`);
+                    if(activeA) activeA.classList.add('active');
+                }
+            });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('section').forEach(section => observer.observe(section));
+
+        const cards = document.querySelectorAll('.team-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                let rect = card.getBoundingClientRect();
+                let x = e.clientX - rect.left; 
+                let y = e.clientY - rect.top;  
+                let centerX = rect.width / 2;
+                let centerY = rect.height / 2;
+                let rotateX = ((y - centerY) / centerY) * -10;
+                let rotateY = ((x - centerX) / centerX) * 10;
+                card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+                card.style.borderColor = "var(--accent-elec)";
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+                card.style.borderColor = "rgba(255,255,255,0.1)";
+            });
+        });
+    </script>
+</body>
+</html>
